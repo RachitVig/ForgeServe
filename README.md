@@ -1,354 +1,229 @@
-\# ForgeServe
+# ForgeServe
 
+**Generate. Critique. Revise. Approve.**
 
+ForgeServe is an AI-powered terminal command generation and verification system designed to make command-line operations more structured, reviewable, and controlled.
 
-\*\*An AI-powered terminal command generation and verification system.\*\*
+It uses a locally served fine-tuned Qwen model to generate terminal commands and GPT-OSS through the Groq API to evaluate them. If a generated command is rejected, the system allows one revision attempt before returning the final review result.
 
+Human approval is required before any command can be executed.
 
+## 🚀 Key Features
 
-ForgeServe is a developer-focused AI project that generates terminal commands using a locally served fine-tuned Qwen model, evaluates them through an LLM-based critique system, and requires human approval before execution.
+- **Local AI Command Generation:** Generates terminal commands using a locally served fine-tuned Qwen model.
+- **LLM-Based Command Critique:** Uses GPT-OSS through the Groq API to evaluate generated commands.
+- **Self-Revision Mechanism:** Allows the generation model one opportunity to revise a rejected command.
+- **Human-in-the-Loop Approval:** Requires explicit human approval before command execution.
+- **Docker Sandbox Prototype:** Provides an isolated Linux execution environment with resource restrictions and network isolation.
+- **FastAPI Backend:** Provides API endpoints for interacting with the command generation and review workflow.
+- **Swagger UI:** Offers interactive API documentation for testing endpoints.
 
-
-
-The goal is to make terminal command generation more structured, reviewable, and controlled.
-
-
-
-\## Key Features
-
-
-
-\- \*\*Local AI Command Generation:\*\* Uses a fine-tuned Qwen model for terminal command generation.
-
-\- \*\*Command Critique:\*\* Uses GPT-OSS through the Groq API to review generated commands.
-
-\- \*\*Self-Revision:\*\* If a command is rejected, the system gives the generation model one opportunity to revise it.
-
-\- \*\*Human Approval:\*\* Commands require explicit human approval before execution.
-
-\- \*\*Docker Sandbox Prototype:\*\* Includes an isolated Linux execution environment with resource restrictions and network isolation.
-
-\- \*\*FastAPI Backend:\*\* Exposes API endpoints for interacting with the system.
-
-
-
-\## Architecture
-
-
+## 🏗️ System Architecture
 
 ```text
-
-&#x20;               User Request
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;             FastAPI Backend
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;             Orchestrator
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;         Local Qwen Command Model
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;             Generated Command
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;            GPT-OSS Critique
-
-&#x20;                    |
-
-&#x20;             +------+------+
-
-&#x20;             |             |
-
-&#x20;          Approved       Rejected
-
-&#x20;             |             |
-
-&#x20;             |             v
-
-&#x20;             |        Qwen Revision
-
-&#x20;             |             |
-
-&#x20;             |             v
-
-&#x20;             |       Second Critique
-
-&#x20;             |             |
-
-&#x20;             +------+------+
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;             Human Approval
-
-&#x20;                    |
-
-&#x20;                    v
-
-&#x20;            Approval Required
-
+                 User Request
+                      |
+                      v
+               FastAPI Backend
+                      |
+                      v
+                 Orchestrator
+                      |
+                      v
+            Local Qwen Command Model
+                      |
+                      v
+              Generated Command
+                      |
+                      v
+                GPT-OSS Critique
+                      |
+               +------+------+
+               |             |
+            Approved       Rejected
+               |             |
+               |             v
+               |       Qwen Revision
+               |             |
+               |             v
+               |      Second Critique
+               |             |
+               +------+------+
+                      |
+                      v
+              Human Approval
+                      |
+                      v
+              Approval Required
 ```
 
-
-
-\## Technology Stack
-
-
+## 🛠️ Technology Stack
 
 | Component | Technology |
-
 |---|---|
-
-| Backend | Python, FastAPI |
-
+| Programming Language | Python |
+| Backend Framework | FastAPI |
 | Command Generation | Fine-tuned Qwen |
-
 | Command Critique | GPT-OSS |
-
-| LLM API | Groq API |
-
+| LLM API Provider | Groq API |
 | Sandbox Prototype | Docker |
-
 | API Documentation | Swagger UI |
 
+## ⚙️ Command Generation Workflow
 
+ForgeServe follows a structured command generation and review process:
 
-\## Command Generation Workflow
+1. **User Request:** The user submits a natural-language request describing a terminal task.
+2. **Command Generation:** The locally served Qwen model generates an appropriate terminal command.
+3. **Command Critique:** GPT-OSS evaluates the generated command through the Groq API.
+4. **Decision:** The critique system determines whether the generated command passes its review.
+5. **Self-Revision:** If rejected, the Qwen model receives one opportunity to revise the command.
+6. **Second Review:** The revised command is evaluated again by the critique model.
+7. **Human Approval:** The final command is returned with its review status and requires explicit human approval before execution.
 
+## 🐳 Docker Sandbox Prototype
 
+ForgeServe includes a standalone Docker-based Linux sandbox prototype designed to provide an isolated environment for command execution.
 
-1\. The user submits a natural-language terminal task.
+The sandbox includes the following security restrictions:
 
-2\. The local Qwen model generates a command.
+- Network isolation.
+- Memory and CPU resource limits.
+- Process limits.
+- Read-only container filesystem.
+- Dropped Linux capabilities.
+- Non-root user execution.
 
-3\. GPT-OSS reviews the generated command.
-
-4\. If rejected, Qwen gets one revision attempt.
-
-5\. The revised command is reviewed again.
-
-6\. The workflow returns the command and its review status.
-
-7\. Human approval is required before execution.
-
-
-
-\## Docker Sandbox
-
-
-
-ForgeServe includes a standalone Docker-based Linux sandbox prototype.
-
-
-
-The sandbox is configured with restrictions such as:
-
-
-
-\- Network isolation.
-
-\- Memory and CPU limits.
-
-\- Process limits.
-
-\- Read-only container filesystem.
-
-\- Dropped Linux capabilities.
-
-\- Non-root execution.
-
-
-
-The sandbox has been tested independently. \*\*It is not yet integrated into the command approval workflow.\*\*
-
-
+**Current limitation:** The Docker sandbox has been tested independently but is not yet integrated into the command approval workflow.
 
 Command execution is currently disabled in the application.
 
+## 📌 Project Status
 
+**Current Stage: Core MVP**
 
-\## Project Status
+### Implemented
 
+- [x] Local Qwen-based command generation.
+- [x] LLM-based command critique.
+- [x] One-attempt command revision mechanism.
+- [x] Human approval-required workflow.
+- [x] FastAPI backend.
+- [x] Standalone Docker sandbox prototype.
 
+### Pending Development
 
-<badge>Core MVP</badge>
+- [ ] Integration of Docker sandbox with the approval workflow.
+- [ ] End-to-end automated command execution pipeline.
+- [ ] Expanded command verification and testing.
+- [ ] Additional terminal environment support.
 
+## 📥 Getting Started
 
+### Prerequisites
 
-Implemented:
+Make sure you have the following installed:
 
-\- Local Qwen-based command generation.
+- Python 3.10 or later.
+- Docker Desktop.
+- Git.
+- A valid Groq API key.
+- A locally available Qwen model.
 
-\- LLM-based command critique.
-
-\- One-attempt command revision.
-
-\- Human approval-required workflow.
-
-\- FastAPI backend.
-
-\- Standalone Docker sandbox prototype.
-
-
-
-Not yet implemented:
-
-\- Integration of Docker execution with the approval workflow.
-
-\- End-to-end automated execution pipeline.
-
-
-
-\## Getting Started
-
-
-
-\### Prerequisites
-
-
-
-\- Python 3.10+
-
-\- Docker Desktop
-
-\- Git
-
-\- Groq API key
-
-\- Locally available Qwen model
-
-
-
-\### Clone the Repository
-
-
+### 1. Clone the Repository
 
 ```bash
-
 git clone https://github.com/RachitVig/ForgeServe.git
 
 cd ForgeServe
-
 ```
 
+### 2. Set Up the Backend
 
-
-\### Backend Setup
-
-
+Navigate to the backend directory:
 
 ```bash
-
 cd backend
-
-python -m venv venv
-
 ```
 
+Create a Python virtual environment:
 
+```bash
+python -m venv venv
+```
 
-Activate the virtual environment on Windows:
+### 3. Activate the Virtual Environment
 
-
+**Windows:**
 
 ```cmd
-
-venv\\Scripts\\activate
-
+venv\Scripts\activate
 ```
 
-
-
-Install dependencies:
-
-
+**Linux / macOS:**
 
 ```bash
+source venv/bin/activate
+```
 
+### 4. Install Dependencies
+
+```bash
 pip install -r requirements.txt
-
 ```
 
+### 5. Configure Environment Variables
 
+Configure the required environment variables using your local `.env` file.
 
-Configure the required environment variables using your local `.env` file. Refer to the project's configuration for the expected variable names.
+Refer to the project's configuration files for the expected variable names.
 
+Make sure your Groq API key and local model configuration are correctly set.
 
+### 6. Start the Backend
 
-\### Run the Backend
-
-
+Run the FastAPI application:
 
 ```bash
-
 uvicorn app.main:app --reload
-
 ```
 
+### 7. Access API Documentation
 
+Once the backend is running, open:
 
-Open the API documentation:
-
-
-
-```text
+**Swagger UI:**
 
 http://127.0.0.1:8000/docs
 
-```
+**Alternative API documentation:**
 
+http://127.0.0.1:8000/redoc
 
+## 🔒 Security Considerations
 
-\## Important Notes
+- Generated commands are reviewed before being presented for human approval.
+- The critique model provides an additional review layer but does not guarantee command safety.
+- Human approval is required as part of the intended workflow.
+- The Docker sandbox is currently a standalone prototype and is not connected to the approval pipeline.
+- Command execution is currently disabled.
+- Never commit API keys, credentials, or `.env` files to the repository.
 
+## 🔮 Future Improvements
 
+- Integrate Docker sandbox execution with the human approval workflow.
+- Implement stronger command validation and verification mechanisms.
+- Introduce automated testing for generated terminal commands.
+- Improve command critique and revision accuracy.
+- Expand support for different terminal environments and operating systems.
+- Develop a complete end-to-end command execution pipeline.
 
-\- The critique model provides an additional review layer; it does not guarantee command safety.
+## 🎯 Project Objective
 
-\- Human approval is part of the intended workflow.
+ForgeServe aims to explore how locally hosted language models and external LLM-based evaluation systems can work together to generate, review, and improve terminal commands while keeping human approval at the center of the workflow.
 
-\- The Docker sandbox is currently a standalone prototype, not an integrated execution mechanism.
+The project demonstrates an approach to controlled AI-assisted command-line automation.
 
-\- Never commit API keys, credentials, or `.env` files to the repository.
+---
 
-
-
-\## Future Improvements
-
-
-
-\- Integrate the Docker sandbox with the approval workflow.
-
-\- Improve command evaluation and verification.
-
-\- Add automated testing for generated commands.
-
-\- Expand supported terminal tasks and environments.
-
-
-
-\---
-
-
-
-\*\*ForgeServe — Generate. Critique. Revise. Approve.\*\*
-
+**ForgeServe — Generate. Critique. Revise. Approve.**
