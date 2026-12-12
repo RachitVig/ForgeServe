@@ -33,8 +33,22 @@ class ProjectAskRequest(BaseModel):
         max_length=10000
     )
 
+    project_path: str = Field(
+        min_length=1,
+        max_length=1000
+    )
 
 # RAG response
 class ProjectAskResponse(BaseModel):
     answer: str
     sources: list[str]
+
+class ProjectIngestRequest(BaseModel):
+    project_path: str = Field(
+        min_length=1,
+        max_length=1000
+    )
+
+
+class ProjectIngestResponse(BaseModel):
+    indexed_chunks: int

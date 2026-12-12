@@ -1,8 +1,21 @@
 
+import hashlib
+
 from app.services.retrieval.vector_store import get_code_collection
+from app.services.retrieval.ingestion import resolve_project_path
 
 
-def search_project(query: str, top_k: int = 5):
+def search_project(
+    query: str,
+    project_path: str,
+    top_k: int = 5
+):
+
+    root = resolve_project_path(project_path)
+
+    project_id = hashlib.sha256(
+        str(root).encode("utf-8")
+    ).hexdigest()[:16]
 
     collection = get_code_collection()
 
@@ -14,6 +27,7 @@ def search_project(query: str, top_k: int = 5):
     results = collection.query(
         query_texts=[query],
         n_results=min(top_k, total_chunks),
+        where={"project_id": project_id},
         include=[
             "documents",
             "metadatas",
